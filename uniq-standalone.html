@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d6e">
+<title>uniq - campus services</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f3f1fb;--card:#fff;--ink:#1b1740;--mut:#6b6890;--line:#e6e2f5;--pri:#6c4cf1;--pri2:#9a6bff;--ok:#12a47f;--warn:#e69a0b;--bad:#e5484d;--sh:0 8px 24px -10px #2b1d6e44}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0b24;--card:#191540;--ink:#efeeff;--mut:#a29fd0;--line:#2c2762;--sh:0 8px 24px -10px #000a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Sora,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header{background:radial-gradient(120% 140% at 0% 0%,#7b5cff 0%,#4b2fc9 45%,#241766 100%);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 56px;border-radius:0 0 30px 30px}
+.brand{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:800;letter-spacing:-1.5px}.logo b{color:#ffd24a}
+.pill{font-size:11.5px;padding:4px 10px;border-radius:20px;background:#ffffff22;backdrop-filter:blur(6px)}
+.tag-line{margin:2px 0 14px;font-size:13px;opacity:.85}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;transition:transform .12s,opacity .2s}
+button:active{transform:scale(.96)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffd24a;outline-offset:2px}
+.locbar{width:100%;text-align:left;background:#ffffff1f;border:1px solid #ffffff33;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center;backdrop-filter:blur(8px)}
+.dot{width:10px;height:10px;border-radius:50%;background:#ffd24a;flex:none}.gps .dot{background:#3ff0b5;animation:p 1.6s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #3ff0b5aa}100%{box-shadow:0 0 0 12px #3ff0b500}}
+#locTxt{font-size:13.5px;flex:1}
+.hrow{display:flex;gap:8px;margin-top:10px}
+.hrow button,.hrow select{flex:1;padding:10px;background:#ffffff1f;color:#fff;border:1px solid #ffffff33;font-weight:600;font-size:13px;border-radius:12px}
+.hrow select option{color:#111}
+main{margin-top:-34px;padding-bottom:110px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh);text-align:center}
+.stat b{display:block;font-size:22px;color:var(--pri)}.stat small{color:var(--mut);font-size:11.5px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chip{background:var(--card);color:var(--ink);padding:9px 14px;white-space:nowrap;box-shadow:var(--sh);font-size:13.5px;font-weight:600}
+.chip.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+.card{background:var(--card);border-radius:20px;padding:14px;margin:12px 0;box-shadow:var(--sh);animation:up .35s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.top{display:flex;gap:12px;align-items:center}
+.ic{width:46px;height:46px;border-radius:14px;background:var(--bg);display:grid;place-items:center;font-size:24px;flex:none}
+.info{flex:1;min-width:0}.info h3{margin:0;font-size:16.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:12.5px;color:var(--mut)}
+.ring{position:relative;width:62px;height:62px;flex:none;display:grid;place-items:center;text-align:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%}.ring .bg{fill:none;stroke:var(--line);stroke-width:5}
+.ring .fg{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;transition:stroke-dasharray .6s}
+.ring b{font-size:19px;line-height:1;display:block}.ring small{font-size:9px;color:var(--mut);display:block}
+.ring.low{color:var(--ok)}.ring.mid{color:var(--warn)}.ring.hi{color:var(--bad)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.tag{font-size:11.5px;padding:4px 9px;border-radius:20px;background:var(--bg);color:var(--mut);font-weight:600}
+.tag.ok{background:#12a47f22;color:var(--ok)}.tag.no{background:#e5484d22;color:var(--bad)}.tag.eta{background:#6c4cf122;color:var(--pri)}
+.acts{display:flex;gap:8px}
+.btn{padding:11px 14px;font-weight:700;font-size:14px;background:var(--bg);color:var(--ink)}
+.btn.pri{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;flex:1;box-shadow:0 8px 18px -8px var(--pri)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.full{width:100%;padding:14px;font-size:15px}
+.empty{text-align:center;color:var(--mut);padding:34px 12px}.empty .btn{margin:6px 3px}
+.err,.help{border-radius:14px;padding:12px 14px;margin:10px 0;font-size:13.5px}
+.err{background:#e5484d1f;border:1px solid var(--bad)}.help{background:#ffd24a26;border:1px solid #e6b82e}
+.help .btn{margin-top:8px;margin-right:6px;padding:8px 12px;font-size:13px}
+#map{height:calc(100vh - 330px);min-height:360px;border-radius:22px;box-shadow:var(--sh);border:1px solid var(--line)}
+#route{background:var(--card);border-radius:14px;padding:10px 14px;margin-bottom:10px;font-size:13.5px;box-shadow:var(--sh)}
+.mapbtns{display:flex;gap:8px;margin-bottom:10px}.mapbtns .btn{flex:1;box-shadow:var(--sh);background:var(--card)}
+.pin{width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px #0006;color:#fff;font-weight:800;font-size:13px}
+.pin span{transform:rotate(45deg)}.pin.low{background:var(--ok)}.pin.mid{background:var(--warn)}.pin.hi{background:var(--bad)}.pin.osm{background:#8a88aa;width:22px;height:22px;font-size:9px}
+.me{width:18px;height:18px;border-radius:50%;background:#2f6fed;border:3px solid #fff;animation:p2 2s infinite}@keyframes p2{0%{box-shadow:0 0 0 0 #2f6fedaa}100%{box-shadow:0 0 0 18px #2f6fed00}}
+.leaflet-popup-content button{margin-top:6px;padding:7px 10px;font-size:12.5px;font-weight:700;border-radius:9px;background:var(--pri);color:#fff}
+dialog{border:0;border-radius:26px;padding:0;width:min(520px,94vw);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #000a;max-height:92vh}
+dialog::backdrop{background:#120d3acc;backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .25s}@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.dh{padding:18px 18px 12px;display:flex;justify-content:space-between;gap:10px}.dh h2{margin:0;font-size:20px}
+.x{background:var(--bg);color:var(--ink);width:36px;height:36px;font-size:15px}
+.db{padding:0 18px 18px;overflow:auto;max-height:72vh}
+.it{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.q{display:flex;align-items:center;gap:10px}.q button{width:34px;height:34px;background:var(--bg);color:var(--ink);font-weight:800;font-size:18px}.q span{min-width:18px;text-align:center;font-weight:700}
+input[type=text],input[type=password],input[type=tel],select{padding:12px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:var(--bg);color:var(--ink);width:100%}
+.sum{background:var(--bg);border-radius:16px;padding:14px;margin:14px 0}.sum div{display:flex;justify-content:space-between;margin:2px 0}
+.ptabs{display:flex;gap:6px;background:var(--bg);padding:5px;border-radius:14px;margin-bottom:14px}
+.ptabs button{flex:1;padding:10px 4px;background:none;color:var(--mut);font-weight:700;font-size:13px}.ptabs button.on{background:var(--card);color:var(--pri);box-shadow:var(--sh)}
+.qr{display:grid;place-items:center;background:#fff;border-radius:18px;padding:14px;margin:6px auto 12px;width:max-content}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}
+.ok-anim{display:grid;place-items:center;padding:30px 0}.ok-anim svg{width:90px;height:90px}
+.ok-anim circle{fill:none;stroke:var(--ok);stroke-width:5;stroke-dasharray:260;stroke-dashoffset:260;animation:dr .6s forwards}
+.ok-anim path{fill:none;stroke:var(--ok);stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:dr .4s .5s forwards}@keyframes dr{to{stroke-dashoffset:0}}
+.tok{background:var(--card);border-radius:22px;margin:14px 0;box-shadow:var(--sh);overflow:hidden;animation:up .35s both}
+.tok .h{background:linear-gradient(135deg,#4b2fc9,#7b5cff);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.tok.ready .h{background:linear-gradient(135deg,#0c8a6a,#2fd0a0)}.tok.dead .h{background:#6b6890}
+.code{font-size:30px;font-weight:800;letter-spacing:2px}
+.tok .b{padding:14px 16px;border-top:2px dashed var(--line);position:relative}
+.tok .b:before,.tok .b:after{content:"";position:absolute;top:-11px;width:20px;height:20px;border-radius:50%;background:var(--bg)}.tok .b:before{left:-10px}.tok .b:after{right:-10px}
+.bar{height:9px;background:var(--bg);border-radius:9px;margin:10px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--ok));border-radius:9px;transition:width .6s}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;background:var(--card);border-radius:22px;padding:6px;box-shadow:0 14px 40px -10px #2b1d6eaa;display:flex;gap:4px;z-index:1000;border:1px solid var(--line)}
+nav button{flex:1;background:none;color:var(--mut);padding:8px 2px;font-size:11.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:16px}
+nav button i{font-style:normal;font-size:20px}nav button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff}
+#toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-120px);background:#1b1740;color:#fff;padding:12px 18px;border-radius:16px;z-index:3000;max-width:92vw;transition:transform .35s;box-shadow:0 10px 30px #0008;font-size:14px}
+#toast.on{transform:translateX(-50%) translateY(0)}
+.vrow{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px;align-items:center}
+.sk{height:120px;border-radius:20px;margin:12px 0;background:linear-gradient(90deg,var(--card) 25%,var(--line) 50%,var(--card) 75%);background-size:200% 100%;animation:sh 1.2s infinite}@keyframes sh{to{background-position:-200% 0}}
+.note{font-size:12px;color:var(--mut);text-align:center;margin:14px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><div class="logo">uni<b>q</b></div><span class="pill" id="mode">connecting…</span></div>
+  <p class="tag-line">Skip the queue. Food, medical, stationery and print, live around you.</p>
+  <button class="locbar" id="loc" aria-live="polite"><span class="dot"></span><span id="locTxt">Finding your location…</span></button>
+  <div class="hrow">
+    <select id="rad" aria-label="Search radius"><option value="300">300 m</option><option value="700" selected>700 m</option><option value="1500">1.5 km</option><option value="5000">5 km</option></select>
+    <button id="setloc">📍 Set on map</button><button id="rescan">⟳ Rescan</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <div id="srv"></div><div id="help"></div>
+  <section id="pgList"><div class="stats" id="stats"></div><div class="chips" id="chips"></div><div id="list"><div class="sk"></div><div class="sk"></div></div></section>
+  <section id="pgMap" hidden><div class="mapbtns"><button class="btn" id="recenter">🎯 My location</button><button class="btn" id="pick">📍 Set my location</button></div><div id="route" hidden></div><div id="map"></div></section>
+  <section id="pgTok" hidden></section>
+  <section id="pgVen" hidden>
+    <div class="card"><b>Counter dashboard</b><p class="meta">For shop staff. Default PIN is 1234.</p>
+    <div class="row"><select id="vsel"></select><input type="password" id="pin" placeholder="PIN" autocomplete="off"></div>
+    <button class="btn pri full" id="vgo" style="margin-top:10px">Open dashboard</button></div>
+    <div id="vbody"></div>
+  </section>
+</main>
+
+<nav>
+  <button data-pg="List" class="on"><i>🧭</i>Nearby</button><button data-pg="Map"><i>🗺️</i>Map</button>
+  <button data-pg="Tok"><i>🎟️</i>Tokens <span id="cnt"></span></button><button data-pg="Ven"><i>🏪</i>Vendor</button>
+</nav>
+<dialog id="dlg"></dialog><div id="toast" role="status"></div>
+
+<script>// ===== EDIT THIS FILE: your real campus counters =====
+// lat/lng: right-click the shop in Google Maps and copy the coordinates. avg = minutes to serve one person.
+// upi: the shop's real UPI ID (students pay this). items: [name, price in rupees].
+(function(r){
+const V=[
+ {id:1,name:"Main Canteen",cat:"Food court",lat:13.0312,lng:77.5652,avg:3,upi:"maincanteen@upi",open:true,walk:0,items:[["Masala dosa",45],["Veg meals",70],["Filter coffee",15],["Samosa (2)",30]]},
+ {id:2,name:"Food Court - Block B",cat:"Food court",lat:13.0305,lng:77.5643,avg:3,upi:"foodcourtb@upi",open:true,walk:0,items:[["Veg biryani",80],["Chaat plate",40],["Fresh juice",35]]},
+ {id:3,name:"Gate Restaurant",cat:"Restaurant",lat:13.0326,lng:77.5665,avg:8,upi:"gaterestaurant@upi",open:true,walk:0,items:[["Paneer butter masala + roti",150],["Chicken biryani",180],["Thali",130]]},
+ {id:4,name:"Campus Cafe",cat:"Restaurant",lat:13.0299,lng:77.5636,avg:5,upi:"campuscafe@upi",open:true,walk:0,items:[["Cold coffee",70],["Veg sandwich",60],["Pasta",110]]},
+ {id:5,name:"Campus Health Centre",cat:"Medical",lat:13.0314,lng:77.5640,avg:7,upi:"health@upi",open:true,walk:0,items:[["Doctor consultation token",0],["First aid / dressing",30]]},
+ {id:6,name:"Student Pharmacy",cat:"Medical",lat:13.0322,lng:77.5658,avg:3,upi:"pharmacy@upi",open:true,walk:0,items:[["Prescription pickup",0],["Pain-relief strip",25],["ORS sachet",20]]},
+ {id:7,name:"Campus Stationery",cat:"Stationery",lat:13.0308,lng:77.5647,avg:2,upi:"stationery@upi",open:true,walk:0,items:[["Record book",60],["Pen pack (5)",50],["Graph sheets (10)",30]]},
+ {id:8,name:"Print & Xerox - Library",cat:"Print & Xerox",lat:13.0311,lng:77.5645,avg:2,upi:"xerox1@upi",open:true,walk:0,items:[["B/W print (per page)",2],["Colour print (per page)",8],["Xerox (per page)",1],["Spiral binding",40]]},
+ {id:9,name:"Xerox & Binding - Gate 2",cat:"Print & Xerox",lat:13.0332,lng:77.5672,avg:2,upi:"xerox2@upi",open:true,walk:0,items:[["B/W print (per page)",2],["Xerox (per page)",1],["Lamination",25]]}
+];
+r.UNIQ_VENDORS=V;if(typeof module!="undefined")module.exports=V;
+})(typeof window!="undefined"?window:globalThis);
+</script><script>// Queue + token logic shared by the server and by the offline (browser-only) mode.
+(function(r){
+function engine(S,p,a){
+ const V=id=>S.vendors.find(v=>v.id==id);
+ const W=vid=>S.tokens.filter(t=>t.vid==vid&&t.status=="waiting").sort((x,y)=>x.t-y.t);
+ const vout=v=>({id:v.id,name:v.name,cat:v.cat,lat:v.lat,lng:v.lng,avg:v.avg,upi:v.upi,open:v.open,items:v.items,walk:v.walk,app:W(v.id).length});
+ const ok=(d,ch)=>[200,d,!!ch],bad=(c,e)=>[c,{error:e},false];
+ const T=id=>S.tokens.find(t=>t.id==id);
+ if(p=="/api/vendors")return ok(S.vendors.map(vout));
+ if(p=="/api/tokens"){const ids=String(a.ids||"").split(",");return ok(S.tokens.filter(t=>ids.includes(t.id)).map(engine.tout.bind(null,S)))}
+ if(p=="/api/join"){const v=V(a.vid);
+  if(!v||!v.open)return bad(400,"This counter is closed right now");
+  if(!Array.isArray(a.lines)||!a.lines.length)return bad(400,"Pick at least one item");
+  const total=Math.max(0,Math.round(+a.total||0));
+  const t={id:Math.random().toString(36).slice(2,10),vid:v.id,code:v.name[0].toUpperCase()+(100+Math.floor(Math.random()*900)),name:String(a.name||"").slice(0,30),lines:a.lines.slice(0,20).map(String),total,pay:"",paid:total>0?"unpaid":"na",utr:"",status:"waiting",t:Date.now(),walkSnap:v.walk};
+  S.tokens.push(t);return ok(engine.tout(S,t),1)}
+ if(p=="/api/cancel"){const t=T(a.id);if(t&&t.status=="waiting")t.status="cancelled";return ok({ok:1},1)}
+ if(p=="/api/pay/upi"){const t=T(a.id);if(!t)return bad(404,"Token not found");
+  const u=String(a.utr||"").replace(/\s/g,"");if(!/^\d{12}$/.test(u))return bad(400,"Enter the 12-digit UPI reference (UTR) from your payment app");
+  t.paid="claimed";t.utr=u;t.pay="UPI";return ok(engine.tout(S,t),1)}
+ if(p=="/api/pay/demo"){const t=T(a.id);if(!t)return bad(404,"Token not found");t.paid="paid";t.pay="Card (demo gateway)";return ok(engine.tout(S,t),1)}
+ if(p=="/api/pay/counter"){const t=T(a.id);if(!t)return bad(404,"Token not found");if(t.paid=="unpaid")t.pay="At counter";return ok(engine.tout(S,t),1)}
+ if(p.startsWith("/api/vendor/")){
+  if(String(a.pin)!==String(S.pin))return bad(403,"Wrong PIN");
+  const v=V(a.vid);if(!v)return bad(404,"No such counter");let ch=false;
+  if(p=="/api/vendor/walk"){v.walk=Math.max(0,v.walk+(+a.delta||0));ch=true}
+  if(p=="/api/vendor/next"){const w=W(v.id)[0];if(w){w.status="served";ch=true}}
+  if(p=="/api/vendor/open"){v.open=!!a.open;ch=true}
+  if(p=="/api/vendor/paid"){const t=T(a.tid);if(t&&t.vid==v.id){t.paid="paid";ch=true}}
+  return ok({vendor:vout(v),queue:W(v.id).map(t=>({id:t.id,code:t.code,name:t.name,lines:t.lines,total:t.total,pay:t.pay,paid:t.paid,utr:t.utr}))},ch)}
+ return bad(404,"Not found");
+}
+engine.tout=(S,t)=>{const v=S.vendors.find(x=>x.id==t.vid);let ahead=0;
+ if(t.status=="waiting")ahead=S.tokens.filter(x=>x.vid==t.vid&&x.status=="waiting").sort((a,b)=>a.t-b.t).findIndex(x=>x.id==t.id)+Math.min(t.walkSnap,v.walk);
+ return{id:t.id,code:t.code,vid:t.vid,vendor:v.name,upi:v.upi,lines:t.lines,total:t.total,pay:t.pay,paid:t.paid,utr:t.utr,status:t.status,ahead,eta:(ahead+1)*v.avg,avg:v.avg,name:t.name}};
+r.UNIQ_ENGINE=engine;if(typeof module!="undefined")module.exports=engine;
+})(typeof window!="undefined"?window:globalThis);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const CATS=["All","Food court","Restaurant","Medical","Stationery","Print & Xerox"];
+const EMO={"Food court":"🍛","Restaurant":"🍽️","Medical":"💊","Stationery":"✏️","Print & Xerox":"🖨️"};
+const CAMPUS={lat:13.0309,lng:77.5649};
+let mode="server",cfg={},vendors=[],osm=[],me=null,acc=0,locSrc="",cat="All",page="List",map,meMk,accC,layer,routeL,watchId=null,lastOsm=null,cur=null,qty={},picking=false,payTok=null,payTab="upi",
+ids=JSON.parse(localStorage.getItem("uniq_ids")||"[]"),toks=[],vAuth=null,notified={},loaded=false;
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const lvl=n=>n<=4?"low":n<=9?"mid":"hi";
+const fmtD=m=>m<1000?Math.round(m)+" m":(m/1000).toFixed(1)+" km";
+const walk=d=>Math.max(1,Math.round(d/80));
+function dist(a,b,c,d){const R=6371000,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const pos=()=>me||CAMPUS;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),4200);if(navigator.vibrate)navigator.vibrate([120,60,120])}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>no(new Error("Could not load "+src));document.head.appendChild(s)})}
+
+// ---------- data layer: live server, or offline mode (works when index.html is opened directly) ----------
+const DBK="uniq_db";
+function dbGet(){try{const s=JSON.parse(localStorage.getItem(DBK));if(s&&s.vendors)return s}catch(e){}return{vendors:JSON.parse(JSON.stringify(UNIQ_VENDORS)),tokens:[]}}
+async function api(u,b){
+  if(mode=="local"){const url=new URL(u,"http://x"),S=dbGet();S.pin="1234";
+    if(url.pathname=="/api/config")return{razorpay:null};
+    const [c,d,ch]=UNIQ_ENGINE(S,url.pathname,{...Object.fromEntries(url.searchParams),...(b||{})});
+    if(ch)localStorage.setItem(DBK,JSON.stringify(S));if(c>=400)throw new Error(d.error);return d}
+  const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{});
+  const j=await r.json();if(!r.ok)throw new Error(j.error||"Request failed");return j}
+async function boot(){
+  if(location.protocol=="file:")mode="local";else{try{cfg=await api("/api/config")}catch(e){mode="local"}}
+  $("#mode").textContent=mode=="server"?"● Live":"Offline mode";
+  if(mode=="local"){$("#srv").innerHTML='<div class="help"><b>Offline mode.</b> Queues work and are shared between tabs on this device. Run <b>node server.js</b> and open <b>http://localhost:3000</b> to share live queues between all students.</div>';
+    addEventListener("storage",e=>{if(e.key==DBK)refresh()})}
+  else{new EventSource("/api/stream").onmessage=()=>refresh()}
+  await refresh();loaded=true;scan();setInterval(refresh,12000)}
+async function refresh(){
+  try{vendors=await api("/api/vendors");
+    if(ids.length){toks=await api("/api/tokens?ids="+ids.join(","));
+      toks.forEach(t=>{if(t.status=="waiting"&&t.ahead<=1&&!notified[t.id+t.ahead]){notified[t.id+t.ahead]=1;toast(t.ahead==0?"🎉 Your turn at "+t.vendor+" ("+t.code+")":"⏳ Almost your turn at "+t.vendor)}})}else toks=[];
+  }catch(e){$("#srv").innerHTML='<div class="err">Can’t reach the server: '+esc(e.message)+'</div>'}
+  draw();drawTok();if(vAuth&&page=="Ven")vload(true);}
+
+// ---------- location: GPS (live) -> approximate (IP) -> manual pin -> campus ----------
+function setLoc(lat,lng,a,src){const first=!me||src!=locSrc;me={lat,lng};acc=a||0;locSrc=src;
+  const lbl={gps:"Live GPS · ±"+Math.round(acc)+" m",ip:"Approximate location (from network)",manual:"Your pinned location",campus:"Campus centre (default)"}[src];
+  $("#locTxt").textContent=lbl;$("#loc").classList.toggle("gps",src=="gps");
+  if(map&&(first||src=="manual"))map.setView([lat,lng],17);
+  scanOsm(src=="manual"||first);draw();if(page=="Map")drawMap()}
+function help(html){$("#help").innerHTML=html?`<div class="help">${html}</div>`:""}
+function stopWatch(){if(watchId!=null){navigator.geolocation.clearWatch(watchId);watchId=null}}
+function scan(){
+  stopWatch();picking=false;help("");$("#locTxt").textContent="Finding your location…";
+  if(!navigator.geolocation)return fallback("This browser has no GPS support.");
+  if(!window.isSecureContext)return fallback("GPS only works on <b>https</b> pages or <b>http://localhost</b>. You opened this page another way.");
+  watchId=navigator.geolocation.watchPosition(p=>{help("");setLoc(p.coords.latitude,p.coords.longitude,p.coords.accuracy,"gps")},
+    e=>fallback(e.code==1?"Location permission is blocked. Tap the 🔒 icon next to the address bar, set <b>Location → Allow</b>, then press ⟳ Rescan.":e.code==3?"GPS timed out. Move near a window or check that device location is on.":"Your device couldn’t determine its location."),
+    {enableHighAccuracy:true,maximumAge:3000,timeout:15000})}
+async function fallback(reason){
+  let ok=false;
+  try{const j=await (await fetch("https://ipwho.is/")).json();if(j&&j.success){setLoc(j.latitude,j.longitude,5000,"ip");ok=true}}catch(e){}
+  if(!ok)setLoc(CAMPUS.lat,CAMPUS.lng,0,"campus");
+  help(`${reason}<br>${ok?"Showing your approximate location for now.":"Showing the campus centre for now."}<br><button class="btn pri" data-a="campus">Use campus location</button><button class="btn" data-a="pick">Pin my spot on map</button><button class="btn" data-a="retry">Try GPS again</button>`)}
+function startPick(){show("Map");picking=true;toast("Tap anywhere on the map to set your location")}
+async function scanOsm(force){
+  const p=pos();if(!force&&lastOsm&&dist(p.lat,p.lng,lastOsm.lat,lastOsm.lng)<250&&lastOsm.r>=+$("#rad").value)return;
+  const r=Math.max(+$("#rad").value,700);lastOsm={lat:p.lat,lng:p.lng,r};
+  const q=`[out:json][timeout:20];(nwr(around:${r},${p.lat},${p.lng})[amenity~"^(restaurant|fast_food|cafe|food_court|pharmacy|clinic|doctors|hospital)$"][name];nwr(around:${r},${p.lat},${p.lng})[shop~"^(stationery|books|copyshop|chemist)$"][name];);out center 80;`;
+  try{const j=await (await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q)})).json();
+    osm=j.elements.map(e=>{const t=e.tags,a=t.amenity,s=t.shop,lat=e.lat??(e.center&&e.center.lat),lng=e.lon??(e.center&&e.center.lon);
+      const c=["pharmacy","clinic","doctors","hospital"].includes(a)||s=="chemist"?"Medical":["stationery","books"].includes(s)?"Stationery":s=="copyshop"?"Print & Xerox":a=="food_court"?"Food court":"Restaurant";
+      return{kind:"osm",id:"o"+e.id,name:t.name,cat:c,lat,lng}}).filter(x=>x.lat&&!vendors.some(v=>dist(v.lat,v.lng,x.lat,x.lng)<30));draw();if(page=="Map")drawMap()}catch(e){}}
+
+// ---------- list ----------
+function items(){const p=pos(),r=+$("#rad").value;
+  return [...vendors.map(v=>({...v,kind:"live"})),...osm].map(x=>({...x,d:dist(p.lat,p.lng,x.lat,x.lng)})).filter(x=>x.d<=r&&(cat=="All"||x.cat==cat)).sort((a,b)=>a.d-b.d)}
+const ring=a=>{const c=2*Math.PI*22;return `<div class="ring ${lvl(a)}"><svg viewBox="0 0 52 52"><circle class="bg" cx="26" cy="26" r="22"/><circle class="fg" cx="26" cy="26" r="22" stroke-dasharray="${c*Math.min(a/15,1)} ${c}" transform="rotate(-90 26 26)"/></svg><div><b>${a}</b><small>ahead</small></div></div>`};
+function draw(){
+  if(!loaded&&!vendors.length)return;
+  $("#chips").innerHTML=CATS.map(c=>`<button class="chip ${c==cat?"on":""}" data-c="${c}">${c=="All"?"✨ All":(EMO[c]+" "+c)}</button>`).join("");
+  const L=items(),live=L.filter(x=>x.kind=="live"&&x.open),best=live.slice().sort((a,b)=>(a.app+a.walk+1)*a.avg-(b.app+b.walk+1)*b.avg)[0];
+  $("#stats").innerHTML=`<div class="stat"><b>${L.length}</b><small>places nearby</small></div><div class="stat"><b>${live.length}</b><small>live queues</small></div><div class="stat"><b>${best?(best.app+best.walk+1)*best.avg+"m":"–"}</b><small>${best?esc(best.name.slice(0,16)):"shortest wait"}</small></div>`;
+  $("#list").innerHTML=L.length?L.map((x,i)=>(x.kind=="live"?card(x):osmCard(x)).replace('class="card"',`class="card" style="animation-delay:${Math.min(i,8)*40}ms"`)).join("")+'<p class="note">Counters with live queues are campus partners. Grey places come from OpenStreetMap and have no queue data.</p>'
+   :`<div class="empty">Nothing within this range.<br><button class="btn" data-a="wider">Widen radius</button><button class="btn pri" data-a="campus">Use campus location</button></div>`}
+function card(v){const a=v.app+v.walk;return `<article class="card"><div class="top"><div class="ic">${EMO[v.cat]}</div><div class="info"><h3>${esc(v.name)}</h3><div class="meta">${v.cat} · ${fmtD(v.d)} · ${walk(v.d)} min walk</div></div>${ring(a)}</div>
+ <div class="tags"><span class="tag ${v.open?"ok":"no"}">${v.open?"Open":"Closed"}</span><span class="tag">📱 ${v.app} in app</span><span class="tag">🚶 ${v.walk} at counter</span><span class="tag eta">⏱ ~${(a+1)*v.avg} min wait</span></div>
+ <div class="acts"><button class="btn" data-dir="${v.id}">🧭 Route</button><button class="btn pri" data-v="${v.id}" ${v.open?"":"disabled"}>${v.open?"Join queue":"Closed"}</button></div></article>`}
+function osmCard(x){return `<article class="card"><div class="top"><div class="ic">${EMO[x.cat]}</div><div class="info"><h3>${esc(x.name)}</h3><div class="meta">${x.cat} · ${fmtD(x.d)} · ${walk(x.d)} min walk</div></div><button class="btn" data-dir="${x.id}">🧭 Route</button></div><div class="tags"><span class="tag">Queue not tracked</span></div></article>`}
+
+// ---------- map ----------
+function initMap(){if(map)return;map=L.map("map",{zoomControl:true}).setView([pos().lat,pos().lng],17);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:19,attribution:"© OpenStreetMap, © CARTO"}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.on("click",e=>{if(picking){picking=false;stopWatch();help("");setLoc(e.latlng.lat,e.latlng.lng,0,"manual");toast("Location set. Tap ⟳ Rescan to go back to GPS.")}})}
+function drawMap(){initMap();layer.clearLayers();
+  items().forEach(x=>{const live=x.kind=="live",a=live?x.app+x.walk:0;
+    const ic=L.divIcon({className:"",iconSize:[32,32],iconAnchor:[16,32],html:`<div class="pin ${live?lvl(a):"osm"}"><span>${live?a:"•"}</span></div>`});
+    L.marker([x.lat,x.lng],{icon:ic}).addTo(layer).bindPopup(`<b>${esc(x.name)}</b><br>${x.cat} · ${fmtD(x.d)}<br>${live?`<b>${a}</b> ahead · ~${(a+1)*x.avg} min<br><button onclick="openV(${x.id})">Join queue</button> `:"Queue not tracked<br>"}<button onclick="route('${x.id}')">Walking route</button>`)});
+  if(me){if(!meMk){meMk=L.marker([me.lat,me.lng],{icon:L.divIcon({className:"",iconSize:[18,18],html:'<div class="me"></div>'}),zIndexOffset:999}).addTo(map);accC=L.circle([me.lat,me.lng],{radius:acc,weight:1,opacity:.4}).addTo(map)}
+    else{meMk.setLatLng([me.lat,me.lng]);accC.setLatLng([me.lat,me.lng]).setRadius(acc)}}
+  setTimeout(()=>map.invalidateSize(),60)}
+async function route(id){
+  const x=[...vendors.map(v=>({...v,kind:"live"})),...osm].find(v=>String(v.id)==String(id));if(!x)return;
+  show("Map");const p=pos(),box=$("#route");box.hidden=false;box.textContent="Finding walking route…";if(routeL){map.removeLayer(routeL);routeL=null}
+  const g=`<a href="https://www.google.com/maps/dir/?api=1&destination=${x.lat},${x.lng}&travelmode=walking" target="_blank" rel="noopener">Open in Google Maps</a>`;
+  try{const j=await (await fetch(`https://router.project-osrm.org/route/v1/foot/${p.lng},${p.lat};${x.lng},${x.lat}?overview=full&geometries=geojson`)).json(),r=j.routes[0];
+    routeL=L.geoJSON(r.geometry,{style:{color:"#6c4cf1",weight:6}}).addTo(map);map.fitBounds(routeL.getBounds(),{padding:[30,30]});
+    box.innerHTML=`<b>${esc(x.name)}</b> · ${fmtD(r.distance)} · about ${Math.max(1,Math.round(r.duration/60))} min on foot · ${g}`}
+  catch(e){routeL=L.polyline([[p.lat,p.lng],[x.lat,x.lng]],{dashArray:"6 8",color:"#6c4cf1"}).addTo(map);map.fitBounds(routeL.getBounds(),{padding:[30,30]});box.innerHTML=`Straight line ${fmtD(dist(p.lat,p.lng,x.lat,x.lng))} to ${esc(x.name)} · ${g}`}}
+
+// ---------- join queue ----------
+function openV(id){cur=vendors.find(v=>v.id==id);if(!cur)return;qty={};if(map)map.closePopup();const a=cur.app+cur.walk;
+  $("#dlg").innerHTML=`<div class="dh"><div><h2>${EMO[cur.cat]} ${esc(cur.name)}</h2><div class="meta">${a} ahead · about ${(a+1)*cur.avg} min</div></div><button class="x" aria-label="Close" data-cl>✕</button></div>
+  <div class="db"><input type="text" id="nm" placeholder="Name for your token (optional)" maxlength="30">
+  ${cur.items.map((it,i)=>`<div class="it"><div>${esc(it[0])}<div class="meta">${it[1]?"₹"+it[1]:"No charge now"}</div></div><div class="q"><button data-m="${i}" aria-label="Less">−</button><span id="q${i}">0</span><button data-p="${i}" aria-label="More">+</button></div></div>`).join("")}
+  <div class="sum"><div><span>Total</span><b id="tot">₹0</b></div><div><span>Estimated wait</span><b>~${(a+1)*cur.avg} min</b></div></div>
+  <div id="derr" class="meta" style="color:var(--bad);margin-bottom:8px"></div><button class="btn pri full" id="conf">Get my token</button></div>`;
+  $("#dlg").showModal()}
+function upd(){let t=0;cur.items.forEach((it,i)=>{$("#q"+i).textContent=qty[i]||0;t+=(qty[i]||0)*it[1]});$("#tot").textContent="₹"+t;return t}
+async function confirmJoin(){
+  const lines=cur.items.map((it,i)=>qty[i]?`${qty[i]} × ${it[0]}`:null).filter(Boolean),total=upd();
+  try{const t=await api("/api/join",{vid:cur.id,name:$("#nm").value,lines,total});
+    ids.unshift(t.id);localStorage.setItem("uniq_ids",JSON.stringify(ids));await refresh();
+    if(t.total>0)openPay(t.id);else{$("#dlg").close();show("Tok");toast("Token "+t.code+" is in the queue")}}
+  catch(e){$("#derr").textContent=e.message}}
+
+// ---------- payment ----------
+const upiLink=t=>`upi://pay?pa=${encodeURIComponent(t.upi)}&pn=${encodeURIComponent(t.vendor)}&am=${t.total}&cu=INR&tn=${encodeURIComponent("uniq "+t.code)}`;
+function openPay(id,tab){payTok=toks.find(t=>t.id==id);if(!payTok)return;payTab=tab||"upi";payDraw();if(!$("#dlg").open)$("#dlg").showModal()}
+function payDraw(){const t=payTok;
+  $("#dlg").innerHTML=`<div class="dh"><div><h2>Pay ₹${t.total}</h2><div class="meta">${esc(t.vendor)} · token <b>${t.code}</b></div></div><button class="x" aria-label="Close" data-cl>✕</button></div>
+  <div class="db"><div class="ptabs"><button data-pt="upi" class="${payTab=="upi"?"on":""}">UPI</button><button data-pt="card" class="${payTab=="card"?"on":""}">Card / Netbanking</button><button data-pt="cash" class="${payTab=="cash"?"on":""}">At counter</button></div><div id="pbody"></div></div>`;
+  const b=$("#pbody");
+  if(payTab=="upi"){b.innerHTML=`<p class="meta" style="margin-top:0">Scan with any UPI app (GPay, PhonePe, Paytm) or tap the button on your phone.</p>
+   <div class="qr" id="qr"></div><a class="btn pri full" style="display:block;text-align:center;text-decoration:none" href="${upiLink(t)}">Open UPI app · ₹${t.total}</a>
+   <p class="meta" style="margin:14px 0 6px">After paying, enter the 12-digit UTR / reference number from your app:</p>
+   <div class="row"><input type="tel" id="utr" inputmode="numeric" maxlength="12" placeholder="12-digit UTR"><button class="btn pri" id="utrgo" style="flex:0 0 auto">I’ve paid</button></div><div id="perr" class="meta" style="color:var(--bad);margin-top:6px"></div>
+   <p class="meta">The counter verifies your payment against this reference.</p>`;
+   if(window.QRCode)new QRCode($("#qr"),{text:upiLink(t),width:180,height:180});else $("#qr").textContent="Use the button below"}
+  if(payTab=="card"){b.innerHTML=cfg.razorpay?`<p class="meta" style="margin-top:0">Pay securely with card, netbanking or wallet via Razorpay.</p><button class="btn pri full" id="rzgo">Pay ₹${t.total} securely</button><div id="perr" class="meta" style="color:var(--bad);margin-top:8px"></div>`
+   :`<div class="help" style="margin-top:0"><b>Demo gateway.</b> No real money moves. Add Razorpay keys on the server for live card payments.</div>
+   <input type="text" id="cn" inputmode="numeric" placeholder="Card number (any 16 digits)" maxlength="19" style="margin-bottom:8px"><div class="row"><input type="text" placeholder="MM/YY" maxlength="5"><input type="password" placeholder="CVV" maxlength="4"></div>
+   <button class="btn pri full" id="demogo" style="margin-top:12px">Pay ₹${t.total}</button><div id="perr" class="meta" style="color:var(--bad);margin-top:8px"></div>`}
+  if(payTab=="cash")b.innerHTML=`<p>Pay <b>₹${t.total}</b> in cash or by card when you reach the counter. Show token <b>${t.code}</b>.</p><button class="btn pri full" id="cashgo">Keep my token, pay at counter</button>`}
+function paidOk(msg){$("#dlg").innerHTML=`<div class="db" style="padding-top:20px"><div class="ok-anim"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="41"/><path d="M30 52l14 14 27-30"/></svg></div><h2 style="text-align:center;margin:0">${msg}</h2><p class="meta" style="text-align:center">Token ${payTok.code} is in the queue.</p></div>`;
+  refresh();setTimeout(()=>{$("#dlg").close();show("Tok")},1700)}
+async function payAct(fn){try{await fn()}catch(e){const el=$("#perr");if(el)el.textContent=e.message;else toast(e.message)}}
+
+// ---------- tokens ----------
+function drawTok(){
+  const n=toks.filter(t=>t.status=="waiting").length;$("#cnt").textContent=n?"("+n+")":"";if(page!="Tok")return;
+  $("#pgTok").innerHTML=toks.length?toks.map(t=>{const w=t.status=="waiting",ready=w&&t.ahead==0,
+   pay=t.paid=="paid"?'<span class="tag ok">✔ Paid</span>':t.paid=="claimed"?'<span class="tag eta">UTR sent · awaiting counter</span>':t.paid=="unpaid"?'<span class="tag no">Payment pending</span>':'<span class="tag">No charge</span>';
+   return `<div class="tok ${ready?"ready":w?"":"dead"}"><div class="h"><div><div style="font-size:13px;opacity:.85">${esc(t.vendor)}</div><div class="code">${t.code}</div></div><div style="text-align:right"><div style="font-size:30px;font-weight:800;line-height:1">${t.status=="served"?"✔":t.status=="cancelled"?"✕":ready?"Go!":t.ahead}</div><div style="font-size:12px;opacity:.9">${t.status=="served"?"Served":t.status=="cancelled"?"Cancelled":ready?"Your turn":"people ahead"}</div></div></div>
+   <div class="b"><div class="meta">${t.lines.map(esc).join(" · ")}</div>${w?`<div class="bar"><i style="width:${ready?100:Math.max(6,100-t.ahead*12)}%"></i></div><b>${ready?"Walk to the counter now":"About "+t.eta+" min to go"}</b>`:""}
+   <div class="tags">${pay}<span class="tag">₹${t.total}</span></div>
+   <div class="acts">${w&&(t.paid=="unpaid")?`<button class="btn pri" data-pay="${t.id}">Pay now</button>`:""}${w?`<button class="btn" data-x="${t.id}">Cancel</button>`:`<button class="btn" data-rm="${t.id}">Remove</button>`}</div></div></div>`}).join(""):'<div class="empty">🎟️<br>No tokens yet.<br>Join a queue from Nearby or the map.</div>'}
+
+// ---------- vendor ----------
+async function vload(quiet){const pin=$("#pin").value||(vAuth&&vAuth.pin),vid=$("#vsel").value;
+  try{const j=await api(`/api/vendor/queue?vid=${vid}&pin=${encodeURIComponent(pin)}`);vAuth={vid,pin};vdraw(j)}catch(e){vAuth=null;if(!quiet)$("#vbody").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+async function vact(path,x){try{vdraw(await api("/api/vendor/"+path,{vid:vAuth.vid,pin:vAuth.pin,...x}))}catch(e){toast(e.message)}}
+function vdraw(j){const v=j.vendor;$("#vbody").innerHTML=`<div class="card"><h3 style="margin:0 0 10px">${esc(v.name)}</h3>
+ <div class="stats"><div class="stat"><b>${v.walk}</b><small>at counter</small></div><div class="stat"><b>${v.app}</b><small>in app</small></div><div class="stat"><b>${v.open?"Open":"Closed"}</b><small>status</small></div></div>
+ <div class="acts" style="flex-wrap:wrap"><button class="btn pri" data-w="1">+1 walk-in</button><button class="btn" data-w="-1">−1 walk-in</button><button class="btn" data-n>Serve next ▶</button><button class="btn" data-o="${v.open?0:1}">${v.open?"Close":"Open"} counter</button></div></div>
+ <div class="card"><b>App queue</b>${j.queue.length?j.queue.map(t=>`<div class="vrow"><div><b>${t.code}</b> ${esc(t.name||"")}<div class="meta">${t.lines.map(esc).join(", ")}</div></div><div style="text-align:right">₹${t.total}<br>${t.paid=="paid"?'<span class="tag ok">Paid</span>':t.paid=="claimed"?`<button class="btn" data-pd="${t.id}" style="padding:5px 9px;font-size:12px">Verify UTR ${esc(t.utr)}</button>`:t.paid=="unpaid"?`<button class="btn" data-pd="${t.id}" style="padding:5px 9px;font-size:12px">Mark paid</button>`:""}</div></div>`).join(""):'<p class="meta">Nobody waiting in the app.</p>'}</div>`}
+
+// ---------- nav + events ----------
+function show(p){page=p;["List","Map","Tok","Ven"].forEach(k=>$("#pg"+k).hidden=k!=p);
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.pg==p));
+  if(p=="Map")drawMap();if(p=="Tok")drawTok();if(p=="Ven"&&!$("#vsel").options.length)$("#vsel").innerHTML=vendors.map(v=>`<option value="${v.id}">${esc(v.name)}</option>`).join("");scrollTo(0,0)}
+document.addEventListener("click",e=>{const t=e.target,nb=t.closest("nav button");if(nb)return show(nb.dataset.pg);
+  const d=t.closest("button,a")?(t.closest("button,a").dataset||{}):{};
+  if(d.c){cat=d.c;draw()}
+  if(d.v)openV(d.v);if(d.dir)route(d.dir);
+  if(d.p!==undefined&&t.closest("#dlg")){qty[d.p]=(qty[d.p]||0)+1;upd()}
+  if(d.m!==undefined){qty[d.m]=Math.max(0,(qty[d.m]||0)-1);upd()}
+  if(d.cl!==undefined)$("#dlg").close();
+  if(t.id=="conf")confirmJoin();
+  if(d.pt){payTab=d.pt;payDraw()}
+  if(d.pay)openPay(d.pay);
+  if(t.id=="demogo")payAct(async()=>{const n=($("#cn").value||"").replace(/\D/g,"");if(n.length<12)throw new Error("Enter a card number");t.textContent="Processing…";t.disabled=true;try{await new Promise(r=>setTimeout(r,1400));await api("/api/pay/demo",{id:payTok.id})}catch(er){t.disabled=false;t.textContent="Pay ₹"+payTok.total;throw er}paidOk("Payment successful")});
+  if(t.id=="utrgo")payAct(async()=>{await api("/api/pay/upi",{id:payTok.id,utr:$("#utr").value});paidOk("Payment submitted")});
+  if(t.id=="cashgo")payAct(async()=>{await api("/api/pay/counter",{id:payTok.id});$("#dlg").close();await refresh();show("Tok");toast("Pay at the counter with token "+payTok.code)});
+  if(t.id=="rzgo")payAct(async()=>{const o=await api("/api/pay/order",{id:payTok.id});await loadScript("https://checkout.razorpay.com/v1/checkout.js");
+    new Razorpay({key:o.key,amount:o.amount,currency:"INR",order_id:o.orderId,name:"uniq",description:payTok.vendor+" "+payTok.code,theme:{color:"#6c4cf1"},
+     handler:async r=>{try{await api("/api/pay/verify",{id:payTok.id,orderId:r.razorpay_order_id,paymentId:r.razorpay_payment_id,signature:r.razorpay_signature});paidOk("Payment successful")}catch(er){toast(er.message)}}}).open()});
+  if(d.x){api("/api/cancel",{id:d.x}).then(refresh)}
+  if(d.rm){ids=ids.filter(i=>i!=d.rm);localStorage.setItem("uniq_ids",JSON.stringify(ids));refresh()}
+  if(t.id=="vgo")vload();
+  if(vAuth){if(d.w)vact("walk",{delta:+d.w});if(d.n!==undefined)vact("next");if(d.o!==undefined)vact("open",{open:d.o=="1"});if(d.pd)vact("paid",{tid:d.pd})}
+  if(d.a=="campus"){stopWatch();help("");setLoc(CAMPUS.lat,CAMPUS.lng,0,"manual")}
+  if(d.a=="pick")startPick();if(d.a=="retry")scan();if(d.a=="wider"){$("#rad").value="1500";draw();scanOsm(true)}
+});
+$("#loc").onclick=scan;$("#rescan").onclick=scan;$("#setloc").onclick=startPick;$("#pick").onclick=startPick;
+$("#recenter").onclick=()=>{if(me&&map)map.setView([me.lat,me.lng],17)};
+$("#rad").onchange=()=>{scanOsm(true);draw();if(page=="Map")drawMap()};
+boot();
+</script>
+</body>
+</html>

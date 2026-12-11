@@ -1,0 +1,1 @@
+{"name":"uniq","version":"1.0.0","description":"Campus services with live queues, maps and tokens","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=16"}}
